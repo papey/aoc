@@ -7,7 +7,6 @@ This time, I'm doing it with [Kotlin](https://kotlinlang.org/) (again).
 ## Running the code
 
 ```sh
-```sh
 kotlin X.main.kts # where X is the day number (01..12)
 ```
 ```
