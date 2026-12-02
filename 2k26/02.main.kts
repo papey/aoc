@@ -26,7 +26,7 @@ fun distance(program: List<Position>) = (listOf(Position.RED) + program).zipWith
 
 fun p1(program: List<Position>) = distance(program)
 
-fun p2(program: List<Position>) = distance(program.sortedByDescending { Position.RED.distanceTo(it) })
+fun p2(program: List<Position>) = program.sortedByDescending { Position.RED.distanceTo(it) }.let(::distance)
 
 val program = parse("inputs/d02.txt")
 
