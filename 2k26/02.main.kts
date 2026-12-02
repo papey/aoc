@@ -18,15 +18,21 @@ enum class Position(
     companion object {
         private val bySymbol = entries.associateBy { it.symbol }
 
-        fun of(c: Char) = bySymbol.getValue(c)
+        fun of(c: Char): Position = bySymbol.getValue(c)
     }
 }
 
-fun distance(program: List<Position>) = (listOf(Position.RED) + program).zipWithNext { a, b -> a.distanceTo(b) }.sum()
+fun distance(program: List<Position>): Int =
+    (listOf(Position.RED) + program)
+        .zipWithNext { a: Position, b: Position -> a.distanceTo(b) }
+        .sum()
 
-fun p1(program: List<Position>) = distance(program)
+fun p1(program: List<Position>): Int = distance(program)
 
-fun p2(program: List<Position>) = program.sortedByDescending { Position.RED.distanceTo(it) }.let(::distance)
+fun p2(program: List<Position>): Int =
+    program
+        .sortedByDescending { Position.RED.distanceTo(it) }
+        .let(::distance)
 
 val program = parse("inputs/d02.txt")
 
