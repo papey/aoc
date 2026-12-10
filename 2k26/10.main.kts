@@ -2,6 +2,7 @@
 @file:Import("lib/Coords.kt")
 
 import java.io.File
+import java.util.PriorityQueue
 
 enum class Tile(
     val symbol: Char,
@@ -24,17 +25,60 @@ enum class Tile(
 
 typealias Grid = Map<Coord, Tile>
 
-fun Grid.instructionsRequired(): Int {
-    val allRobots = entries.filter { (_, v) -> v == Tile.ROBOT }.map { it.key }
-    val allShelters = entries.filter { (_, v) -> v == Tile.SHELTER }.map { it.key }
+fun Grid.allRobots(): List<Coord> = entries.filter { (_, v) -> v == Tile.ROBOT }.map { it.key }
 
-    return allRobots
+fun Grid.allShelters(): List<Coord> = entries.filter { (_, v) -> v == Tile.SHELTER }.map { it.key }
+
+fun Grid.instructionsRequired(): Int =
+    allRobots()
         .map { r ->
-            allShelters
+            allShelters()
                 .mapNotNull { s ->
                     path(r, s)?.size
-                }.min()
+                }.map { it - 1 }
+                .min()
         }.sum()
+
+fun Grid.broadcastedInstructionsRequired(): Int {
+    val targets =
+        allRobots().map { r ->
+            allShelters().find { s -> path(r, s) != null } ?: error("No shelter found for $r")
+        }
+
+    fun heuristic(robots: List<Coord>): Int = robots.indices.maxOf { i -> robots[i].manathanDist(targets[i]) }
+
+    val open = PriorityQueue<Pair<List<Coord>, Int>>(compareBy { it.second })
+    val score = mutableMapOf(allRobots() to 0)
+    val closed = mutableSetOf<List<Coord>>()
+    open.add(allRobots() to heuristic(allRobots()))
+
+    while (open.isNotEmpty()) {
+        val (current, _) = open.poll()
+
+        if (current == targets) return score.get(targets)!!
+        if (!closed.add(current)) continue
+
+        val nextScore = score.get(current)!! + 1
+
+        for ((delta) in Direction.entries) {
+            val nextState =
+                current.mapIndexed { i, r ->
+                    val next = r + delta
+                    val tile = this[next]
+
+                    if (tile == null || tile == Tile.CRYSTAL) r else next
+                }
+
+            if (nextState in closed) continue
+
+            if (nextScore < score.getOrDefault(nextState, Int.MAX_VALUE)) {
+                score[nextState] = nextScore
+                open.add(nextState to (nextScore + heuristic(nextState)))
+            }
+        }
+    }
+
+    error("no solution found")
 }
 
 fun Grid.path(
@@ -50,7 +94,7 @@ fun Grid.path(
         val currentPath = queue.removeFirst()
         val coord = currentPath.last()
 
-        if (coord == goal) return currentPath.subList(0, currentPath.size - 1)
+        if (coord == goal) return currentPath
 
         for (neighbor in coord.neighbors()) {
             val tile = this[neighbor] ?: continue
@@ -81,4 +125,10 @@ fun p1(filepath: String): Long =
         acc * grid.instructionsRequired()
     }
 
+fun p2(filepath: String): Long =
+    parse(filepath).fold(1L) { acc, grid ->
+        acc * grid.broadcastedInstructionsRequired()
+    }
+
 timed("p1") { p1("inputs/d10.txt") }
+timed("p2") { p2("inputs/d10.txt") }

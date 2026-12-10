@@ -1,3 +1,5 @@
+import kotlin.math.abs
+
 data class Coord(
     val x: Int,
     val y: Int,
@@ -11,6 +13,8 @@ data class Coord(
     private fun neighbor(direction: Direction) = this + direction.delta
 
     fun neighbors() = Direction.entries.map { neighbor(it) }
+
+    fun manathanDist(other: Coord): Int = abs(other.x - x) + abs(other.y - y)
 }
 
 enum class Direction(
@@ -21,6 +25,8 @@ enum class Direction(
     LEFT(Coord(-1, 0)),
     RIGHT(Coord(1, 0)),
     ;
+
+    operator fun component1(): Coord = delta
 
     companion object {
         val deltas = entries.map { it.delta }
