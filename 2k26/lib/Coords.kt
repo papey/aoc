@@ -1,20 +1,20 @@
 import kotlin.math.abs
 
 data class Coord(
-    val x: Int,
-    val y: Int,
+    val x: Long,
+    val y: Long,
 ) {
+    constructor(x: Int, y: Int) : this(x.toLong(), y.toLong())
+
     operator fun plus(other: Coord) = Coord(x + other.x, y + other.y)
 
     operator fun minus(other: Coord) = Coord(x - other.x, y - other.y)
 
+    operator fun times(k: Long) = Coord(x * k, y * k)
+
     operator fun unaryMinus() = Coord(-x, -y)
 
-    private fun neighbor(direction: Direction) = this + direction.delta
-
-    fun neighbors() = Direction.entries.map { neighbor(it) }
-
-    fun manathanDist(other: Coord): Int = abs(other.x - x) + abs(other.y - y)
+    fun manhattanDist(other: Coord): Long = abs(other.x - x) + abs(other.y - y)
 }
 
 enum class Direction(
@@ -27,6 +27,15 @@ enum class Direction(
     ;
 
     operator fun component1(): Coord = delta
+
+    val opposite: Direction
+        get() =
+            when (this) {
+                UP -> DOWN
+                DOWN -> UP
+                LEFT -> RIGHT
+                RIGHT -> LEFT
+            }
 
     companion object {
         val deltas = entries.map { it.delta }
